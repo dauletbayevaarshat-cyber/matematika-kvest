@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тарихи кеңістікте саяхат</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: мектеп атласы, сабырлы әрі айқын
+   IDEA: ескі тарихи атлас парағы — пергамент, сия, қызыл жорық жебелері
+   PICTURE: үлкен интерактивті карта, жебелер қадам-қадаммен жүреді
+   COLOUR/TYPE: пергамент #f4ecd8, сия #2b2118, теңіз #cfe0e3; PT Serif + PT Sans
+   LAYOUT: сол жақта карталар тізімі, ортада карта, оң жақта баяндау панелі */
+:root{--bg:#f4ecd8;--paper:#fffaf0;--ink:#2b2118;--muted:#76664f;--line:#e0d2b4;--sea:#cfe0e3;--land:#efe6d0;--accent:#b23a2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "PT Sans",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 16px 8px}
+h1{font:700 24px/1.1 "PT Serif",Georgia,serif;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;gap:10px;padding:0 12px 12px;height:calc(100vh - 70px);min-height:560px}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:auto;padding:8px}
+.list h4{margin:10px 8px 4px;font:700 12px "PT Sans";color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.list button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;line-height:1.25}
+.list button small{display:block;color:var(--muted);font-size:12px}
+.list button.on{background:var(--ink);color:#fff}.list button.on small{color:#e7dcc6}
+.list button:hover:not(.on){background:#f1e7d2}
+.sel{display:none;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font:16px "PT Sans"}
+.mid{display:flex;flex-direction:column;gap:8px}.mapbox{flex:1;min-height:420px;position:relative;background:var(--sea);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map.drag{cursor:grabbing}
+.ctrl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.ctrl button{width:40px;height:40px;border:1px solid var(--line);background:var(--paper);border-radius:10px;font-size:18px;cursor:pointer}
+.stepbar{position:absolute;left:10px;right:60px;bottom:10px;display:flex;gap:8px;align-items:center;background:rgba(255,250,240,.94);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stepbar button{border:0;background:var(--ink);color:#fff;border-radius:9px;min-width:42px;height:40px;font-size:16px;cursor:pointer}
+.stepbar button.play{background:var(--accent);padding:0 14px;font:700 14px "PT Sans"}
+.stepbar button:disabled{opacity:.3;cursor:default}
+.cap{flex:1;font-size:14px;line-height:1.35;max-height:62px;overflow:auto}
+.cap b{color:var(--accent)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-150%);display:none;z-index:3}
+aside{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto}
+aside h2{font:700 21px/1.15 "PT Serif",Georgia,serif;margin:4px 0}
+.per{color:var(--accent);font-weight:700;font-size:13px}
+.intro{color:#4a3d2c;margin:8px 0 12px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 10px}
+.dots button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;font:700 12px "PT Sans";cursor:pointer}
+.dots button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dots button.past{background:#f0dfc9}
+.now{background:#f6ecd6;border-left:4px solid var(--accent);padding:10px 12px;border-radius:8px;margin-bottom:12px}
+.sec{font:700 13px "PT Sans";color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px}
+.leg{display:grid;gap:5px;font-size:13px}
+.leg div{display:flex;gap:8px;align-items:center}
+.sw{width:22px;height:12px;border-radius:3px;flex:none}
+.ln{width:22px;height:0;border-top:3px solid;flex:none;position:relative}
+.ln::after{content:"";position:absolute;right:-2px;top:-6px;border:4.5px solid transparent;border-left:7px solid currentColor}
+.sym{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:6px}
+.q{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}
+.q button{border:0;background:none;color:var(--accent);font:700 13px "PT Sans";cursor:pointer;padding:4px 0}
+.q .a{display:none;color:#4a3d2c;margin-top:4px}
+.note{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+.eraTag{display:inline-block;font-size:12px;color:#fff;padding:2px 9px;border-radius:999px}
+.think{margin-top:12px;background:#f3ead8;border-left:4px solid #c77c2e;padding:10px 12px;border-radius:8px}
+.think button,.btn{margin-top:8px;border:0;background:#c77c2e;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.btn{background:var(--ink)}
+.timeline{display:none;position:absolute;left:10px;right:60px;bottom:10px;gap:4px;overflow-x:auto}
+.timeline button{flex:1 0 96px;border:0;border-radius:9px;padding:6px 8px;text-align:left;color:#fff;cursor:pointer;opacity:.35;font:12px/1.2 "PT Sans"}
+.timeline button.on{opacity:1}.timeline b{display:block;font-size:12px}
+.score{font:700 40px "PT Serif"}.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--accent)}
+.lbl{paint-order:stroke;stroke:#fffaf0;stroke-linejoin:round}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr);height:auto}.list{display:none}.sel{display:block}.mapbox{flex:none;height:72vh;min-height:440px}aside{max-height:none}}
+@media(max-width:600px){h1{font-size:20px}.stepbar{right:10px;bottom:8px;flex-wrap:wrap}.cap{flex-basis:100%;order:-1;max-height:84px}.ctrl{top:8px}.timeline{right:10px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Тарихи кеңістікте саяхат</h1><div class="sub">Қазақстан тарихының интерактивті атласы: 20 тақырыптық карта, жорықтар мен көштер қадам-қадаммен</div></div>
+ <div class="tabs" id="modes">
+  <button data-m="atlas" class="on">Тарихи атлас</button>
+  <button data-m="places">Нысандар</button>
+  <button data-m="quiz">Картадан тап</button>
+  <button data-m="almaty">Алматы өлкетануы</button>
+ </div>
+</header>
+<div class="wrap">
+ <nav class="list" id="list"></nav>
+<div class="mid">
+  <select class="sel" id="sel" aria-label="Картаны таңдау"></select>
+  <div class="mapbox" id="mapbox">
+   <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+   <div class="ctrl"><button id="zin" title="Жақындату">+</button><button id="zout" title="Алыстату">−</button><button id="zfit" title="Бастапқы көрініс">⟲</button></div>
+   <div class="stepbar" id="stepbar"><button id="prev" title="Алдыңғы қадам">◀</button><div class="cap" id="cap"></div><button id="next" title="Келесі қадам">▶</button><button class="play" id="play">▶ Ойнату</button></div>
+   <div class="timeline" id="tl"></div>
+   <div class="tip" id="tip"></div>
+  </div>
+ </div>
+ <aside id="panel"></aside>
+</div>
+<script src="js/base.js"></script>
+<script src="js/rivers.js"></script>
+<script src="js/places.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
